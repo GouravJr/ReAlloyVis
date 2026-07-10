@@ -25,86 +25,73 @@
 
 The transition from combustion engines to **e-mobility** will make large quantities of end-of-life aluminium piston alloys available as secondary raw material. These alloys are chemically complex — containing Si, Cu, Mg, Ni, Mn, Fe, Zn, Cr, Ti, Zr and V — and can be recombined into new recycle-based aluminium alloys instead of being treated as waste.
 
-**ReAlloyVis** is an interactive visual analytics dashboard that helps engineers and researchers discover the most promising recycled aluminium alloy candidates from scrap-based mixtures.
+**ReAlloyVis** is an interactive visual analytics dashboard that helps engineers and researchers explore a high-dimensional alloy design space (324,632 candidates from the IEEE SciVis Contest 2025 challenge) and identify the most promising recycled aluminium alloy candidates from scrap-based mixtures.
 
 > 💡 **Main question:** *Which recycled aluminium alloy candidate is most promising for a selected application — and how can this choice be justified using visual evidence?*
 
 ### Core analysis tasks
 
-- 🔍 **Explore** possible scrap mixtures and filter candidates by composition and properties
-- ⚖️ **Compare** candidates across strength, hardness, density, thermal conductivity and castability
-- 🏆 **Rank** candidates using a configurable multi-objective weighted score
+- 🔍 **Explore** the alloy design space and filter candidates by scrap composition and material properties
+- ⚖️ **Compare** candidates across strength, hardness, density, thermal conductivity and hot-cracking susceptibility (CSC)
+- 🏆 **Rank** candidates using a configurable multi-objective application score
+- 🎯 **Identify trade-offs** via a Pareto-optimal front over the four core objectives
 
 ---
 
 ## 🚀 Quick Start
 
-### Prerequisites
-- Any modern browser (Chrome or Firefox recommended)
-- [VS Code](https://code.visualstudio.com/) + [Live Server extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer)
-
-### Run in 3 steps
+The dashboard loads its data via `fetch()`, which browsers block on `file://` for security reasons — it must be served over a local HTTP server.
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/Utkarsh281999/ReAlloyVis.git
+git clone https://github.com/GouravJr/ReAlloyVis.git
 cd ReAlloyVis
 
-# 2. Open in VS Code
-code .
+# 2. Serve it locally (any of these work)
+python -m http.server 8000
+# or, in VS Code: right-click part_2/index.html → "Open with Live Server"
+
+# 3. Open in your browser
+http://localhost:8000/part_2/index.html
 ```
 
-**3.** Open `part1/index.html` → right-click → **"Open with Live Server"**
-
-> ⚠️ **Must use Live Server** — opening via `file://` will block `data.json` from loading due to browser security restrictions.
-
-The app opens at `http://127.0.0.1:5500/part1/index.html`
+No build step, no npm install, no backend — just a static server.
 
 ---
 
 ## ✨ Features
 
-### Part 1 — General Visualization Tool
-*Works with any uploaded CSV file*
+### Part 2 — Alloy Discovery Dashboard
+*Five linked, interactive D3.js views over a stratified sample of the alloy design space*
 
-| Feature | Description |
+| View | Description |
 |---|---|
-| 📂 **CSV Upload** | Load any CSV via file picker — parsed automatically with `d3.csvParse()` |
-| 📋 **Data Table** | Full interactive table with row hover highlighting |
-| 🔵 **Scatterplot** | Configurable X / Y / Size axes — each mapped to any numeric dimension |
-| 🎞️ **Animated Transitions** | Smooth D3 animations when switching axes |
-| 🎨 **Click Selection** | Select up to 8 points — each gets a unique persistent colour |
-| ✕ **Deselection** | Remove items via legend buttons — colour slots are preserved |
-| 🕸️ **Radar Chart** | Linked to scatterplot — draws one coloured line per selected item across all dimensions |
+| 📈 **Parallel Coordinates** | Primary filter view — 6 scrap-input ratios + 5 key properties. Brushing any axis cross-filters every other view. Line color encodes the active application score. |
+| 🗺️ **2D Embedding (UMAP)** | Design-space overview via UMAP projection. Colorable by cluster (k-means, k=5), dominant secondary phase, or any of 6 properties. Rectangle-select to filter. Canvas-rendered for performance. |
+| ⚖️ **Trade-off Explorer** | Scatterplot with user-selectable X/Y axes (restricted to the 4 Pareto objectives: YS, Density, Thermal Conductivity, CSC) and a highlighted Pareto-optimal front + connecting skyline line. |
+| 🕸️ **Radar Comparison** | Normalized, multi-attribute profile of up to 4 selected candidates side by side, including dominant phase. |
+| 🏅 **Candidate Ranking + Detail Cards** | Top candidates by the active score preset, respecting all active filters. Click any row for full scrap-mixture, property, and phase detail. |
 
-### Part 2 — Alloy Dashboard
-*Purpose-built for the 499-candidate alloy dataset*
+**Interactions:** linking & brushing across all 5 views, click-to-select with persistent highlighting, dropdown-driven axis/color-encoding changes, application-preset switching (recomputes ranking live), and a global reset control.
 
-| Feature | Description |
-|---|---|
-| 📈 **Parallel Coordinates** | Brush any axis to filter all 499 candidates simultaneously |
-| 🔬 **Property Scatter** | Compare any two properties; colour-coded by multi-objective score |
-| 🏅 **Ranking Table** | Top candidates ranked by weighted score — click any row to select |
-| 🕸️ **Radar Comparison** | Normalised side-by-side profile of up to 5 selected alloys |
-| ⚙️ **Application Presets** | Switch between High Strength / Thermal Mgmt. / Lightweight / Castability / Balanced |
-| 🔗 **Linked Filtering** | Brushing in Parallel Coordinates instantly updates Scatter, Table and Radar |
-| 🖱️ **Tooltips** | Hover tooltips on every single chart |
+### Derived / non-numeric attributes
+- **Dominant secondary phase** — computed per candidate from phase volume fraction columns, deliberately excluding the always-present α-Al primary matrix phase (which exceeds 74% in every row and would otherwise always win by definition), so the field reflects the strengthening/intermetallic phase that actually varies between alloys.
+- **k-means cluster label** (k=5) over the embedding space.
+- **Pareto-optimal flag**, computed once over 4 fixed objectives.
+- **Application score** — two configurable presets (see formula below).
 
-### Score Formula
+### Application Score Formula
 
 ```
 Score = w₁·YS + w₂·Hardness + w₃·TC − w₄·Density − w₅·ΔT − w₆·CSC
 ```
 
-All properties are min-max normalised to [0, 1] before weighting. Weights change per preset.
+All properties are min-max normalized to [0, 1] before weighting. Two presets are implemented:
 
-| Preset | w₁ YS | w₂ Hard | w₃ TC | w₄ Density | w₅ ΔT | w₆ CSC |
-|---|---|---|---|---|---|---|
-| High Strength | 0.40 | 0.30 | 0.10 | 0.10 | 0.05 | 0.05 |
-| Thermal Mgmt. | 0.10 | 0.10 | 0.50 | 0.10 | 0.10 | 0.10 |
-| Lightweight | 0.20 | 0.15 | 0.10 | 0.40 | 0.05 | 0.10 |
-| Castability | 0.10 | 0.10 | 0.10 | 0.10 | 0.30 | 0.30 |
-| Balanced | 0.20 | 0.20 | 0.20 | 0.20 | 0.10 | 0.10 |
+| Preset | Emphasis |
+|---|---|
+| **High Strength** | Prioritizes yield strength and hardness — aerospace-oriented lightweight high-strength discovery |
+| **Lightweight** | Prioritizes low density while still penalizing poor castability (CSC) and thermal mismatch (ΔT) |
 
 ---
 
@@ -112,13 +99,14 @@ All properties are min-max normalised to [0, 1] before weighting. Weights change
 
 | Property | Details |
 |---|---|
-| **Source** | [SciVis Contest 2025](https://sciviscontest2025.github.io/data/) |
-| **Candidates** | 499 representative alloy candidates (sampled from ~325,000 rows) |
-| **Scrap sources** | KS1295, A6082, A2024, BatBox, A3003, A4032 |
+| **Source** | [IEEE SciVis Contest 2025](https://sciviscontest2025.github.io/data/) |
+| **Raw dataset** | 324,632 candidate alloy mixtures, 137 columns |
+| **Visualized sample** | 4,002 candidates, stratified across clusters (all 335 Pareto-optimal candidates retained regardless of sampling) |
+| **Scrap sources** | KS1295, 6082, 2024, bat-box, 3003, 4032 (% contribution) |
 | **Chemical composition** | Al, Si, Cu, Ni, Mg, Mn, Fe, Cr, Ti, Zr, V, Zn |
-| **Predicted properties** | Yield Strength (MPa), Hardness (HB), Thermal Conductivity (W/mK), Density (g/cc), ΔT (°C), CSC (mm), Linear Thermal Expansion |
+| **Predicted properties** | Yield Strength (MPa), Hardness (HV), Thermal Conductivity (W/mK), Density (g/cm³), ΔT (°C), CSC (mm), eutectic fraction |
 
-The raw dataset (~300 MB) is not tracked in this repository. The pre-processed `data.json` with 499 candidates is included in `part1/` and is everything needed to run the dashboard.
+The raw dataset (`alloy_dataset.txt`, ~220 MB) is **not tracked** in this repository (see `.gitignore`) due to GitHub file-size limits. The pre-processed `data/alloys.json` (~1.4 MB, 4,002 rows × 20 fields) is included and is everything the dashboard needs to run. See `preprocess.py` for the full pipeline (cleaning, dominant-phase derivation, scoring, UMAP, clustering, Pareto front, stratified sampling).
 
 ---
 
@@ -127,24 +115,31 @@ The raw dataset (~300 MB) is not tracked in this repository. The pre-processed `
 ```
 ReAlloyVis/
 │
-├── 📁 part1/                        # Submission files
-│   ├── index.html                   # Main page — 3 tabs
-│   ├── style.css                    # All styling
-│   ├── datavis.js                   # Part 1: scatterplot + radar
-│   ├── dashboard.js                 # Part 2: alloy dashboard
-│   ├── data.json                    # 499 pre-processed alloy candidates
-│   ├── cars.csv                     # Sample dataset
-│   ├── flowers.csv                  # Sample dataset (Iris)
-│   └── nutrients.csv                # Sample dataset (food)
+├── 📁 data/
+│   ├── alloy_dataset.txt        # Raw dataset (gitignored — see Dataset section)
+│   └── alloys.json              # Preprocessed data used by the dashboard
 │
-├── 📁 docs/                         # Prototypes and experiments
-│   ├── alloy_dashboard_prototype.html
-│   └── alloy_dashboard_v2.html
+├── 📁 docs/
+│   ├── spec_sheet.pdf           # Part 1 concept specification
+│   └── mockup.png               # Planned dashboard mockup
 │
-├── 📁 spec_sheet/                   # Part 2 concept & specification
-│   ├── 20_SpecificationSheet_pdf.pdf
-│   └── alloy_dashboard_mockup.png
+├── 📁 part_1/                   # Part 1 submission (generic CSV visualization tool)
 │
+├── 📁 part_2/                   # Part 2 dashboard — the main deliverable
+│   ├── index.html
+│   ├── style.css
+│   ├── state.js                 # Shared app state, filters, color scales
+│   ├── viz-parcoords.js
+│   ├── viz-embedding.js
+│   ├── viz-tradeoff.js
+│   ├── viz-radar.js
+│   ├── viz-ranking.js
+│   ├── dashboard.js             # Orchestrator wiring all 5 views together
+│   └── readme.txt               # Submission-specific run instructions
+│
+├── 📁 reference/                # Earlier design draft, kept for reference
+│
+├── preprocess.py                 # Raw data → alloys.json pipeline
 └── README.md
 ```
 
@@ -152,13 +147,17 @@ ReAlloyVis/
 
 ## 🛠️ Tech Stack
 
-| Library | Version | Purpose |
-|---|---|---|
-| [D3.js](https://d3js.org/) | 7.8.5 | All visualizations (SVG rendering, scales, axes, transitions) |
-| [jQuery](https://jquery.com/) | 3.7.0 | DOM utilities |
-| [jQuery UI](https://jqueryui.com/) | 1.13.2 | Tab navigation, styled dropdowns |
+| Tool | Purpose |
+|---|---|
+| [D3.js](https://d3js.org/) v7 | All 5 dashboard views — scales, axes, brushing, transitions, Canvas + SVG rendering |
+| Python (pandas, scikit-learn, umap-learn) | Offline preprocessing: cleaning, phase derivation, scoring, UMAP, k-means, Pareto front |
 
-No build tools. No bundler. No dependencies to install — just open and run.
+No build tools, no bundler, no frontend framework, no backend — a static HTML/CSS/JS dashboard over a precomputed JSON file.
+
+### Design choices worth noting
+- **Static preprocessing over a live backend**: 324,632 rows × 137 columns is impractical to embed/reduce in-browser, so PCA/UMAP/clustering/scoring run once offline in Python and the dashboard only ever reads a light, analysis-ready JSON.
+- **Perceptually uniform, colorblind-safe color encoding**: continuous properties use shared `d3.scaleSequential` objects (viridis for scores, plasma for raw properties) so the same variable always maps to the same colors across every view; categorical fields use distinct D3 categorical schemes (Tableau10, Set2, Accent) that never share swatch colors; a single reserved highlight color is used exclusively for Pareto-optimal/selected state.
+- **Canvas rendering** for the two point-cloud views (embedding scatter, trade-off scatter) after profiling showed brush-triggered SVG re-renders across ~4,000 DOM elements per view were the main performance bottleneck; brush updates are also coalesced via `requestAnimationFrame` rather than firing a full re-render on every drag tick.
 
 ---
 
