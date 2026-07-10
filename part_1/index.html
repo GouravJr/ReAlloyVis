@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Visualization Exercise</title>
+
+  <!-- jQuery + jQuery UI -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/themes/base/jquery-ui.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
+
+  <!-- D3 v7 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div id="page-header">
+  <strong>Data Visualization Exercise</strong>
+  <span class="header-sub">
+    <!-- TODO: Group 20 — Gourav Srinivasalu (115219), Utkarsh Dalmia (117829) -->
+    Created by Group 20 — Gourav Srinivasalu (115219), Utkarsh Dalmia (117829) |
+    REFERENCE for the <a href="#" target="_blank">Data Visualization</a> Lecture at
+    Faculty of Computer Science and Mathematics – Chair of Cognitive sensor systems – University of Passau
+  </span>
+</div>
+
+<!-- TAB NAVIGATION -->
+<div id="tabs">
+  <ul>
+    <li><a href="#tab-loading">Data Loading</a></li>
+    <li><a href="#tab-visualization">Basic Visualization</a></li>
+    <li><a href="#tab-dashboard">Dashboard</a></li>
+  </ul>
+
+  <!-- ═══════════ TAB 1: DATA LOADING ═══════════ -->
+  <div id="tab-loading">
+    <div class="tab-content">
+      <div class="file-upload-row">
+        <label>Select your data here:</label>
+        <input type="file" id="file-input" accept=".csv"/>
+        <span id="file-name-display">No file chosen</span>
+      </div>
+
+      <div id="data-table-container">
+        <p class="placeholder-text">Load a CSV file to display the data table.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB 2: BASIC VISUALIZATION ═══════════ -->
+  <div id="tab-visualization">
+    <div class="tab-content">
+      <div id="vis-layout">
+
+        <!-- LEFT: Scatterplot -->
+        <div id="scatter-section">
+          <h3>Scatterplot</h3>
+          <div id="scatter-controls">
+            <label>Select dimensions to be displayed here:</label>
+            <div class="axis-select-row">
+              <span class="axis-label">x axis:</span>
+              <select id="select-x" class="dim-select"></select>
+            </div>
+            <div class="axis-select-row">
+              <span class="axis-label">y axis:</span>
+              <select id="select-y" class="dim-select"></select>
+            </div>
+            <div class="axis-select-row">
+              <span class="axis-label">size:</span>
+              <select id="select-size" class="dim-select"></select>
+            </div>
+          </div>
+          <svg id="scatterplot"></svg>
+        </div>
+
+        <!-- RIGHT: Radar Chart -->
+        <div id="radar-section">
+          <h3>Radar Chart</h3>
+          <svg id="radarchart"></svg>
+
+          <!-- Legend below radar -->
+          <div id="legend-container">
+            <div id="legend-title"><strong>Legend:</strong></div>
+            <div id="legend-items"></div>
+          </div>
+        </div>
+
+      </div><!-- end vis-layout -->
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB 3: DASHBOARD ═══════════ -->
+  <div id="tab-dashboard">
+    <div class="tab-content" id="dashboard-content">
+      <!-- Dashboard loaded via dashboard.js -->
+      <p class="placeholder-text" id="dashboard-placeholder">
+        Load a CSV file in the "Data Loading" tab first, then switch back here to see the dashboard.
+      </p>
+    </div>
+  </div>
+
+</div><!-- end #tabs -->
+
+<script src="datavis.js"></script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>

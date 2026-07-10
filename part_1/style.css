@@ -1,0 +1,476 @@
+/* =========================================================
+   Data Visualization Exercise – style.css
+   Group 20: Gourav Srinivasalu (115219), Utkarsh Dalmia (117829)
+   ========================================================= */
+
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  background: #f5f5f5;
+  color: #333;
+}
+
+a { color: #337ab7; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── PAGE HEADER ── */
+#page-header {
+  background: #4a90d9;
+  color: #fff;
+  padding: 6px 14px;
+  font-size: 13px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#page-header strong { font-size: 14px; }
+.header-sub { font-size: 11px; color: rgba(255,255,255,0.85); }
+.header-sub a { color: rgba(255,255,255,0.9); text-decoration: underline; }
+
+/* ── JQUERY UI TABS OVERRIDES ── */
+#tabs {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+#tabs .ui-tabs-nav {
+  background: #3a7bbf !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 4px !important;
+}
+
+#tabs .ui-tabs-nav li {
+  margin: 0 2px !important;
+  border-radius: 0 !important;
+  background: #2a6aaf !important;   /* inactive tab — dark blue */
+  border: none !important;
+  border-top: none !important;
+}
+
+#tabs .ui-tabs-nav li a {
+  color: #d0e8ff !important;        /* light blue-white — readable on dark */
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  padding: 8px 22px !important;
+  text-decoration: none !important;
+}
+
+#tabs .ui-tabs-nav li:hover {
+  background: #1f5a9a !important;
+}
+
+#tabs .ui-tabs-nav li:hover a {
+  color: #ffffff !important;
+}
+
+#tabs .ui-tabs-nav li.ui-tabs-active {
+  background: #ffffff !important;   /* active tab — white */
+  border-bottom: 3px solid #ffffff !important;
+}
+
+#tabs .ui-tabs-nav li.ui-tabs-active a {
+  color: #1a5fa0 !important;        /* active tab text — dark blue */
+  font-weight: 700 !important;
+}
+
+#tabs .ui-tabs-panel {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-top: none;
+  padding: 0;
+  min-height: calc(100vh - 70px);
+}
+
+/* ── TAB CONTENT ── */
+.tab-content {
+  padding: 16px;
+}
+
+.placeholder-text {
+  color: #888;
+  font-style: italic;
+  padding: 20px 0;
+}
+
+/* ── FILE UPLOAD ROW ── */
+.file-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.file-upload-row label { color: #555; }
+#file-input { font-size: 12px; }
+#file-name-display { color: #777; font-size: 12px; }
+
+/* ── DATA TABLE ── */
+#data-table-container {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 130px);
+}
+
+#data-table-container table {
+  border-collapse: collapse;
+  font-size: 12px;
+  width: 100%;
+  min-width: 400px;
+}
+
+#data-table-container thead tr {
+  background: #dce6f1;
+}
+
+#data-table-container th {
+  background: #c5d5e8;
+  color: #1a3a5c;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  text-align: left;
+  border: 1px solid #b0c4d8;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+#data-table-container td {
+  padding: 4px 10px;
+  border: 1px solid #ddd;
+  white-space: nowrap;
+  color: #333;
+}
+
+/* Row hover highlight */
+#data-table-container tbody tr:hover td {
+  background: #d6e8f7 !important;
+  cursor: default;
+}
+
+#data-table-container tbody tr:nth-child(odd) td {
+  background: #f9f9f9;
+}
+#data-table-container tbody tr:nth-child(even) td {
+  background: #ffffff;
+}
+
+/* ── BASIC VISUALIZATION LAYOUT ── */
+#vis-layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+/* ── SCATTER SECTION ── */
+#scatter-section {
+  flex: 1;
+  min-width: 380px;
+}
+
+#scatter-section h3,
+#radar-section h3 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #222;
+}
+
+#scatter-controls {
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+#scatter-controls > label {
+  display: block;
+  color: #555;
+  margin-bottom: 4px;
+  font-style: italic;
+}
+
+.axis-select-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.axis-label {
+  width: 42px;
+  text-align: right;
+  color: #555;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.dim-select {
+  font-size: 12px;
+  padding: 2px 4px;
+  border: 1px solid #bbb;
+  border-radius: 2px;
+  background: #fff;
+  min-width: 140px;
+}
+
+/* Scatter SVG */
+#scatterplot {
+  display: block;
+  width: 100%;
+  height: 430px;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+/* D3 axes */
+.axis path,
+.axis line {
+  stroke: #999;
+  shape-rendering: crispEdges;
+}
+.axis text {
+  fill: #555;
+  font-size: 10px;
+}
+.axis-label {
+  fill: #444;
+  font-size: 11px;
+}
+
+/* Scatter points */
+.scatter-point {
+  stroke: #555;
+  stroke-width: 0.5;
+  opacity: 0.65;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.scatter-point:hover {
+  opacity: 1;
+  stroke-width: 2;
+}
+.scatter-point.selected {
+  opacity: 1;
+  stroke-width: 2;
+  stroke: #333;
+}
+.scatter-point.dimmed {
+  opacity: 0.18;
+}
+
+/* ── RADAR SECTION ── */
+#radar-section {
+  flex: 1;
+  min-width: 340px;
+}
+
+#radarchart {
+  display: block;
+  width: 100%;
+  height: 400px;
+  background: #fff;
+  border: 1px solid #ddd;
+}
+
+/* Radar lines/grid */
+.radar-grid-line {
+  stroke: #ccc;
+  stroke-width: 0.8;
+  fill: none;
+}
+.radar-axis-line {
+  stroke: #bbb;
+  stroke-width: 1;
+}
+.radar-axis-label {
+  font-size: 10px;
+  fill: #444;
+}
+.radar-data-line {
+  fill: none;
+  stroke-width: 2;
+  opacity: 0.85;
+}
+.radar-data-point {
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0.9;
+}
+
+/* ── LEGEND ── */
+#legend-container {
+  border: 1px solid #ccc;
+  padding: 8px 10px;
+  margin-top: 8px;
+  background: #fafafa;
+  font-size: 12px;
+  min-height: 40px;
+  border-radius: 2px;
+}
+#legend-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+#legend-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.25);
+  flex-shrink: 0;
+  display: inline-block;
+}
+.legend-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+  font-size: 12px;
+}
+.legend-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #bbb;
+  background: #f0f0f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 2px;
+  color: #555;
+  flex-shrink: 0;
+  padding: 0;
+  line-height: 1;
+}
+.legend-remove-btn:hover {
+  background: #e0e0e0;
+  border-color: #888;
+}
+
+/* ── TOOLTIP ── */
+#tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(255,255,255,0.95);
+  border: 1px solid #aaa;
+  border-radius: 3px;
+  padding: 5px 9px;
+  font-size: 11px;
+  color: #333;
+  z-index: 999;
+  box-shadow: 1px 1px 4px rgba(0,0,0,0.15);
+  display: none;
+  max-width: 200px;
+}
+
+/* ── DASHBOARD ── */
+#dashboard-content {
+  min-height: 80vh;
+}
+
+/* Dashboard layout grid */
+#dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.dash-panel {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  padding: 10px 12px;
+}
+.dash-panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 3px;
+}
+.dash-panel-sub {
+  font-size: 10px;
+  color: #888;
+  margin-bottom: 8px;
+  font-style: italic;
+}
+.dash-panel svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Dashboard controls */
+.dash-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.dash-controls label { color: #555; }
+.dash-controls select {
+  font-size: 11px;
+  padding: 1px 4px;
+  border: 1px solid #bbb;
+  border-radius: 2px;
+}
+
+/* Dashboard parallel coordinates */
+.pc-line { fill: none; stroke-width: 1; opacity: 0.35; }
+.pc-line.active { opacity: 0.65; }
+.pc-line.dimmed { opacity: 0.05; }
+.brush-highlight { fill: rgba(0,100,200,0.12); stroke: #0064c8; stroke-width: 1; }
+
+/* Dashboard KPI strip */
+#dashboard-kpi-strip {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.kpi-box {
+  flex: 1;
+  min-width: 120px;
+  background: #f0f6ff;
+  border: 1px solid #b8d0f0;
+  border-radius: 3px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.kpi-value { font-size: 20px; font-weight: 700; color: #1a5fa0; }
+.kpi-label { font-size: 10px; color: #666; margin-top: 2px; }
+
+/* Dashboard alloy table */
+#dash-table-wrap {
+  overflow-y: auto;
+  max-height: 200px;
+  font-size: 11px;
+}
+#dash-table-wrap table { width: 100%; border-collapse: collapse; }
+#dash-table-wrap th {
+  background: #c5d5e8; color: #1a3a5c; font-weight: 700;
+  padding: 4px 6px; border: 1px solid #b0c4d8; white-space: nowrap;
+  position: sticky; top: 0; z-index: 2; font-size: 10px;
+}
+#dash-table-wrap td { padding: 3px 6px; border: 1px solid #eee; white-space: nowrap; }
+#dash-table-wrap tbody tr:hover td { background: #d6e8f7; cursor: pointer; }
+#dash-table-wrap tbody tr.dash-selected td { background: #cfe2ff; }
