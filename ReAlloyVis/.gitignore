@@ -1,0 +1,7 @@
+data/alloy_dataset.txt
+*.zip
+*.mp4
+ex_framework/
+.DS_Store
+__pycache__/
+*.pyc

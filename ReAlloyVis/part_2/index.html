@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReAlloyVis — Recycled Alloy Discovery</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-title">
+    <div class="logo">ReAlloy<span>Vis</span></div>
+    <div class="header-sub">Visual Decision Support for Recycled Aluminium Alloy Discovery</div>
+  </div>
+  <div class="header-group">Group 20 — Gourav Srinivasalu, Utkarsh Dalmia</div>
+
+  <div class="stat-row">
+    <div class="stat-chip">
+      <span class="stat-label">Total Candidates</span>
+      <span class="stat-value" id="stat-total">–</span>
+    </div>
+    <div class="stat-chip">
+      <span class="stat-label">After Filtering</span>
+      <span class="stat-value" id="stat-filtered">–</span>
+    </div>
+    <div class="stat-chip stat-chip-accent">
+      <span class="stat-label">Best Score (Filtered)</span>
+      <span class="stat-value" id="stat-best">–</span>
+    </div>
+    <div class="stat-chip">
+      <span class="stat-label">Preset</span>
+      <span class="stat-value" id="stat-preset">High Strength</span>
+    </div>
+    <div class="stat-chip">
+      <span class="stat-label">Selected</span>
+      <span class="stat-value" id="stat-selected">0</span>
+    </div>
+  </div>
+</header>
+
+<div class="controls-bar">
+  <div class="preset-group">
+    <span class="ctrl-label">Application Preset</span>
+    <div class="preset-buttons" id="preset-buttons">
+      <button class="preset-btn active" data-preset="score_highstrength">High Strength</button>
+      <button class="preset-btn" data-preset="score_lightweight">Lightweight</button>
+    </div>
+  </div>
+  <button class="reset-btn" id="reset-all">↺ Reset All Filters</button>
+</div>
+
+<main class="grid">
+
+  <section class="card span-full" id="card-parcoords">
+    <div class="card-head">
+      <span class="card-title">Parallel Coordinates</span>
+      <span class="card-hint">brush any axis to filter all views</span>
+    </div>
+    <div class="card-desc">6 scrap-source ratios + 5 key properties. Drag vertically on an axis to create a range filter; drag again to adjust, click off-axis to clear.</div>
+    <div id="vis-parcoords"></div>
+    <div class="legend" id="legend-parcoords"></div>
+  </section>
+
+  <section class="card" id="card-embedding">
+    <div class="card-head">
+      <span class="card-title">2D Embedding (UMAP)</span>
+      <span class="card-hint">drag to select a region</span>
+    </div>
+    <div class="ctrls">
+      <span class="ctrl-label">Color by
+        <select class="ctrl-select" id="sel-embed-color">
+          <optgroup label="Categorical">
+            <option value="cluster">Cluster</option>
+            <option value="dominant_phase">Dominant Phase</option>
+          </optgroup>
+          <optgroup label="Score">
+            <option value="score_highstrength">Score — High Strength</option>
+            <option value="score_lightweight">Score — Lightweight</option>
+          </optgroup>
+          <optgroup label="Property" id="embed-color-props"></optgroup>
+        </select>
+      </span>
+    </div>
+    <div id="vis-embedding"></div>
+    <div class="legend" id="legend-embedding"></div>
+  </section>
+
+  <section class="card" id="card-tradeoff">
+    <div class="card-head">
+      <span class="card-title">Trade-off Explorer</span>
+      <span class="card-hint">Pareto-optimal points outlined</span>
+    </div>
+    <div class="ctrls">
+      <span class="ctrl-label">X <select class="ctrl-select" id="sel-tradeoff-x"></select></span>
+      <span class="ctrl-label">Y <select class="ctrl-select" id="sel-tradeoff-y"></select></span>
+      <span class="ctrl-label">Color <select class="ctrl-select" id="sel-tradeoff-color"></select></span>
+    </div>
+    <div id="vis-tradeoff"></div>
+    <div class="legend" id="legend-tradeoff"></div>
+  </section>
+
+  <section class="card" id="card-radar">
+    <div class="card-head">
+      <span class="card-title">Candidate Comparison</span>
+      <span class="card-hint">click up to 4 candidates</span>
+    </div>
+    <div class="card-desc">Properties normalized 0–1 across the full dataset; axes oriented so that further out is always better.</div>
+    <div id="vis-radar"></div>
+    <div class="legend" id="legend-radar"></div>
+  </section>
+
+  <section class="card" id="card-ranking">
+    <div class="card-head">
+      <span class="card-title">Candidate Ranking</span>
+      <span class="card-hint">respects active filters &amp; preset</span>
+    </div>
+    <div class="ranking-layout">
+      <div class="ranking-table-wrap">
+        <table class="ranking-table" id="ranking-table">
+          <thead>
+            <tr>
+              <th>Rank</th><th>ID</th><th>Scrap Mix</th><th>Phase</th><th>YS</th><th>Hardness</th>
+              <th>TC</th><th>Density</th><th>ΔT</th><th>CSC</th><th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="ranking-tbody"></tbody>
+        </table>
+      </div>
+      <div class="detail-card" id="detail-card">
+        <div class="detail-empty">Click a row or a point to see candidate details.</div>
+      </div>
+    </div>
+    <div class="legend" id="legend-scrap"></div>
+  </section>
+
+</main>
+
+<div class="tip" id="tooltip"></div>
+
+<script src="state.js"></script>
+<script src="viz-parcoords.js"></script>
+<script src="viz-embedding.js"></script>
+<script src="viz-tradeoff.js"></script>
+<script src="viz-radar.js"></script>
+<script src="viz-ranking.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
